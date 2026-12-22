@@ -2,6 +2,8 @@
 
 ## Current version (in development)
 
+* Bug: Raise `django.core.exceptions.ValidationError` instead of `django.db.utils.ProgrammingError` when a malformed TypeID or unsupported value is used in `get_prep_value()`, `get_db_prep_value()` or `pre_save()`. This matches the native `UUIDField` and lets helpers such as DRF's `get_object_or_404()` turn malformed lookups into 404 responses.
+
 ## v0.9.1 (2026-08-05)
 
 * Misc: Add homepage URLs to package metadata.

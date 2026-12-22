@@ -10,7 +10,6 @@ import uuid
 from django import forms
 from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.db import connection
-from django.db.utils import ProgrammingError
 from django.forms import modelform_factory
 from django.test import TestCase
 
@@ -140,7 +139,7 @@ class TestConformance(TestCase):
         over_range = "prefix_8zzzzzzzzzzzzzzzzzzzzzzzzz"
         with self.assertRaises(MalformedTypeIDError):
             field.validate_string(over_range)
-        with self.assertRaises(ProgrammingError):
+        with self.assertRaises(ValidationError):
             field.get_prep_value(over_range)
         with self.assertRaises(ValidationError):
             field.to_python(over_range)
@@ -203,18 +202,18 @@ class TestFieldModel(TestCase):
         self.assertEqual(7, field._to_uuid(obj.id).version)
 
     def test_invalid_string_rejected(self):
-        with self.assertRaises(ProgrammingError):
+        with self.assertRaises(ValidationError):
             models.TypeIDModel.objects.filter(pk="wrong_abc").first()
 
-    def test_save_with_out_of_range_string_raises_programming_error(self):
+    def test_save_with_out_of_range_string_raises_validation_error(self):
         """An out-of-range suffix fails save() with the library's error type."""
         obj = models.TypeIDModel(id="prefix_8zzzzzzzzzzzzzzzzzzzzzzzzz")
-        with self.assertRaises(ProgrammingError):
+        with self.assertRaises(ValidationError):
             obj.save()
 
     def test_failed_save_leaves_instance_untouched(self):
         obj = models.TypeIDModel(id="prefix_8zzzzzzzzzzzzzzzzzzzzzzzzz")
-        with self.assertRaises(ProgrammingError):
+        with self.assertRaises(ValidationError):
             obj.save()
         self.assertEqual("prefix_8zzzzzzzzzzzzzzzzzzzzzzzzz", obj.id)
 
@@ -275,13 +274,13 @@ class TestDatabasePreparation(TestCase):
         """Unsupported types must raise, not be silently written as NULL."""
         field = models.TypeIDModel._meta.get_field("id")
         for bad in (12345, 1.5, object()):
-            with self.assertRaises(ProgrammingError, msg=repr(bad)):
+            with self.assertRaises(ValidationError, msg=repr(bad)):
                 field.get_db_prep_value(bad, connection)
 
     def test_rejects_invalid_strings(self):
         field = models.TypeIDModel._meta.get_field("id")
         for bad in ("prefix_8zzzzzzzzzzzzzzzzzzzzzzzzz", "not-a-uuid", ""):
-            with self.assertRaises(ProgrammingError, msg=repr(bad)):
+            with self.assertRaises(ValidationError, msg=repr(bad)):
                 field.get_db_prep_value(bad, connection)
 
 

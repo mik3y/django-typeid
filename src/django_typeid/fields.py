@@ -7,7 +7,6 @@ from django import forms
 from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.db import models
 from django.db.models.signals import post_save
-from django.db.utils import ProgrammingError
 from django.utils.functional import cached_property
 
 from . import baseconv
@@ -216,7 +215,9 @@ class TypeIDField(models.UUIDField):
             try:
                 return self._to_uuid(value)
             except (MalformedTypeIDError, ValueError) as e:
-                raise ProgrammingError(f"the value {repr(value)} is not valid: {e}") from e
+                raise ValidationError(
+                    f"the value {repr(value)} is not valid: {e}", code="invalid"
+                ) from e
         return value
 
     def get_db_prep_value(self, value, connection, prepared=False):
@@ -226,7 +227,9 @@ class TypeIDField(models.UUIDField):
             try:
                 value = self._to_uuid(value)
             except (MalformedTypeIDError, ValueError) as e:
-                raise ProgrammingError(f"the value {repr(value)} is not valid: {e}") from e
+                raise ValidationError(
+                    f"the value {repr(value)} is not valid: {e}", code="invalid"
+                ) from e
         if connection.features.has_native_uuid_field:
             return value
         return value.hex
@@ -295,7 +298,9 @@ class TypeIDField(models.UUIDField):
             except MalformedTypeIDError as e:
                 # e.g. a regex-matching string that decodes out of range; raise
                 # the same error type as the other write paths.
-                raise ProgrammingError(f"the value {repr(value)} is not valid: {e}") from e
+                raise ValidationError(
+                    f"the value {repr(value)} is not valid: {e}", code="invalid"
+                ) from e
         return super().pre_save(model_instance, add)
 
     def formfield(self, **kwargs):

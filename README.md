@@ -50,7 +50,7 @@ You can swap `TypeIDField` in for an existing `UUIDField` without a data migrati
     - [`get_url_converter(model_class, field_name)`](#get_url_convertermodel_class-field_name)
     - [`uuid7()`](#uuid7)
   - [Errors](#errors)
-    - [`django.db.utils.ProgrammingError`](#djangodbutilsprogrammingerror)
+    - [`django.core.exceptions.ValidationError`](#djangocoreexceptionsvalidationerror)
     - [`django_typeid.MalformedTypeIDError`](#django_typeidmalformedtypeiderror)
 - [API reference](#api-reference)
 - [Related projects](#related-projects)
@@ -256,7 +256,7 @@ Returns a new UUIDv7 (time-ordered), per RFC 9562. This is the field's default v
 
 ### Errors
 
-#### `django.db.utils.ProgrammingError`
+#### `django.core.exceptions.ValidationError`
 
 Thrown when attempting to access or query this field using an illegal value. Some examples of this situation:
 
